@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chugli | Private Love</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --p: #FF385C;
+            --s: #FF85A1;
+            --bg: #080808;
+            --glass: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: white;
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Aesthetics */
+        .pink-glow { text-shadow: 0 0 15px rgba(255, 56, 92, 0.6); }
+        .glass { background: var(--glass); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .premium-btn { background: linear-gradient(135deg, #FF385C, #FB7185); box-shadow: 0 10px 25px rgba(255, 56, 92, 0.4); border-radius: 24px; }
+        
+        .screen { display: none; position: fixed; inset: 0; flex-direction: column; background: var(--bg); z-index: 10; }
+        .active { display: flex !important; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        /* Bubbles */
+        .bubble-me { background: #FF385C; border-radius: 24px 24px 4px 24px; align-self: flex-end; padding: 14px 20px; box-shadow: 0 5px 15px rgba(255, 56, 92, 0.2); margin-bottom: 8px; max-width: 80%; font-size: 14px; }
+        .bubble-them { background: #1C1C1E; border-radius: 24px 24px 24px 4px; align-self: flex-start; padding: 14px 20px; margin-bottom: 8px; max-width: 80%; font-size: 14px; }
+
+        /* Call Screen Animation */
+        .calling-bg { background: linear-gradient(to bottom, #1a1a1a, #000); }
+        .pulse-call { animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. SPLASH -->
+    <div id="scr-splash" class="screen active items-center justify-center">
+        <div class="relative">
+            <div class="w-28 h-28 premium-btn flex items-center justify-center text-5xl shadow-[0_0_50px_rgba(255,56,92,0.3)]">🤫</div>
+            <div class="absolute -bottom-2 -right-2 bg-white text-pink-500 rounded-full w-10 h-10 flex items-center justify-center shadow-lg animate-bounce text-xl">❤️</div>
+        </div>
+        <h1 class="text-4xl font-black mt-8 tracking-tighter italic">CHUGLI</h1>
+        <p class="text-gray-500 text-xs tracking-[0.4em] uppercase mt-2">Personal Love Network</p>
+    </div>
+
+    <!-- 2. SETUP -->
+    <div id="scr-setup" class="screen p-10 justify-between">
+        <div class="mt-20">
+            <h2 class="text-6xl font-black leading-tight italic">Be<br>Ours.<br><span class="text-pink-500">Always.</span></h2>
+            <p class="text-gray-500 mt-6 text-lg">Ek secret jagah, sirf hamari baaton ke liye.</p>
+        </div>
+        <div class="space-y-4">
+            <input id="in-name" type="text" placeholder="Apna Romantic Naam..." class="w-full glass p-6 rounded-3xl outline-none focus:border-pink-500 border border-white/5">
+            <button onclick="startApp()" class="w-full premium-btn py-5 font-bold text-xl active:scale-95 transition-all">Enter Our World</button>
+        </div>
+    </div>
+
+    <!-- 3. DASHBOARD (INBOX) -->
+    <div id="scr-main" class="screen">
+        <header class="p-6 flex justify-between items-center bg-black/50 backdrop-blur-xl">
+            <div>
+                <h1 class="text-2xl font-black italic text-white pink-glow">Chugli</h1>
+                <p class="text-[10px] text-pink-400 font-bold tracking-widest uppercase">Love is in the air</p>
+            </div>
+            <div class="flex gap-4">
+                <i onclick="copyID()" class="fa-solid fa-share-nodes text-xl opacity-40"></i>
+                <div class="w-12 h-12 rounded-full border-2 border-pink-500 p-0.5"><img id="my-avatar" src="" class="rounded-full"></div>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto px-6 pt-4 pb-24">
+            <div class="flex gap-4 mb-8 overflow-x-auto no-scrollbar">
+                <div class="flex flex-col items-center gap-1 min-w-[75px]"><div class="w-16 h-16 glass rounded-full flex items-center justify-center border-2 border-dashed border-pink-500"><i class="fa-solid fa-plus text-pink-500"></i></div><span class="text-[10px] opacity-40">Moment</span></div>
+                <div id="moments-list" class="flex gap-4"></div>
+            </div>
+
+            <h3 class="text-xs font-bold text-gray-600 uppercase tracking-widest mb-6">Partner Chat</h3>
+            <div id="inbox-list" class="space-y-4">
+                <!-- Chats load here -->
+            </div>
+            
+            <div id="empty-hint" class="hidden mt-20 text-center opacity-30">
+                <i class="fa-solid fa-heart-crack text-5xl mb-4"></i>
+                <p>Add your partner using their ID <br> to start our secret world.</p>
+                <button onclick="show('scr-add')" class="mt-4 text-pink-500 font-bold">+ Connect Now</button>
+            </div>
+        </div>
+
+        <nav class="h-20 glass border-none flex items-center justify-around px-8">
+            <i class="fa-solid fa-comment-dots text-pink-500 text-2xl"></i>
+            <i onclick="show('scr-add')" class="fa-solid fa-user-plus text-gray-600 text-2xl"></i>
+            <div class="w-14 h-14 premium-btn flex items-center justify-center -mt-10 border-4 border-black shadow-xl"><i class="fa-solid fa-heart text-white text-xl"></i></div>
+            <i class="fa-solid fa-camera text-gray-600 text-2xl"></i>
+            <i onclick="auth.signOut()" class="fa-solid fa-power-off text-gray-600 text-2xl"></i>
+        </nav>
+    </div>
+
+    <!-- 4. ADD PARTNER -->
+    <div id="scr-add" class="screen p-10 justify-center items-center">
+        <div class="glass p-8 w-full rounded-[40px] text-center">
+            <h2 class="text-2xl font-bold mb-2">Invite Partner</h2>
+            <p class="text-gray-500 text-sm mb-6">Paste your partner's Chugli ID</p>
+            <input id="p-id-in" type="text" placeholder="Partner ID dalo..." class="w-full bg-black/40 p-5 rounded-2xl outline-none mb-4 text-center text-sm">
+            <button onclick="linkPartner()" class="w-full premium-btn py-4 font-bold">Add to My Heart</button>
+            <button onclick="show('scr-main')" class="mt-6 text-gray-500 text-sm">Maybe Later</button>
+        </div>
+    </div>
+
+    <!-- 5. CHAT DETAIL -->
+    <div id="scr-chat" class="screen bg-black">
+        <header class="p-4 glass rounded-none flex items-center gap-4">
+            <i onclick="show('scr-main')" class="fa-solid fa-chevron-left text-xl"></i>
+            <div class="w-11 h-11 rounded-2xl premium-btn flex items-center justify-center font-bold text-lg" id="chat-icon">?</div>
+            <div class="flex-1">
+                <h4 id="chat-name" class="font-bold">Partner</h4>
+                <p class="text-[10px] text-pink-400 font-black uppercase tracking-tighter">Private Gossip • Seen</p>
+            </div>
+            <div class="flex gap-4 pr-2">
+                <i onclick="triggerCall('voice')" class="fa-solid fa-phone text-pink-500 text-lg"></i>
+                <i onclick="triggerCall('video')" class="fa-solid fa-video text-pink-500 text-lg"></i>
+            </div>
+        </header>
+
+        <div id="msg-area" class="flex-1 overflow-y-auto p-6 flex flex-col no-scrollbar"></div>
+
+        <div class="p-4 flex gap-3 items-center">
+            <div class="flex-1 glass rounded-3xl px-6 py-4 flex items-center">
+                <input id="msg-input" type="text" placeholder="Pyara sa kuch likho..." class="bg-transparent flex-1 outline-none text-sm">
+            </div>
+            <button onclick="sendMsg()" class="w-14 h-14 premium-btn flex items-center justify-center shadow-lg active:scale-90 transition-all"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- 6. CALL SCREEN (INCOMING/OUTGOING) -->
+    <div id="scr-call" class="screen calling-bg items-center justify-center z-[100]">
+        <div class="absolute top-20 text-center">
+            <div class="relative inline-block">
+                <div class="absolute inset-0 bg-pink-500 rounded-full pulse-call"></div>
+                <img id="call-avatar" src="" class="w-32 h-32 rounded-full border-4 border-pink-500 relative z-10">
+            </div>
+            <h2 id="call-name" class="text-3xl font-black mt-8">Partner</h2>
+            <p id="call-status" class="text-pink-500 font-bold uppercase tracking-widest mt-2 animate-pulse">Ringing...</p>
+        </div>
+        
+        <div class="absolute bottom-20 flex gap-12">
+            <button onclick="endCall()" class="w-20 h-20 bg-red-600 rounded-full flex items-center justify-center shadow-2xl text-2xl"><i class="fa-solid fa-phone-slash"></i></button>
+            <button id="accept-btn" onclick="acceptCall()" class="w-20 h-20 bg-green-600 rounded-full hidden items-center justify-center shadow-2xl text-2xl"><i class="fa-solid fa-phone"></i></button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        const config = {
+            apiKey: "AIzaSyC4B4JIKtaID9zo7CvCc0B0LOKBBXvlCPE",
+            authDomain: "kesinga-mahavidyalaya.firebaseapp.com",
+            projectId: "kesinga-mahavidyalaya",
+            storageBucket: "kesinga-mahavidyalaya.firebasestorage.app",
+            messagingSenderId: "407518493397",
+            appId: "1:407518493397:web:8e4be92eb4c93bad6e005c"
+        };
+
+        firebase.initializeApp(config);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        let me = null;
+        let partner = null;
+
+        function show(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        // --- AUTH ---
+        window.startApp = async () => {
+            const name = document.getElementById('in-name').value.trim();
+            if(!name) return;
+            const res = await auth.signInAnonymously();
+            await db.collection("users").doc(res.user.uid).set({
+                uid: res.user.uid, name: name,
+                avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${name}`
+            });
+            location.reload();
+        };
+
+        auth.onAuthStateChanged(async (user) => {
+            if(user) {
+                const doc = await db.collection("users").doc(user.uid).get();
+                me = doc.data();
+                document.getElementById('my-avatar').src = me.avatar;
+                show('scr-main');
+                loadInbox();
+                listenForCalls();
+            } else {
+                setTimeout(() => show('scr-setup'), 1500);
+            }
+            document.getElementById('scr-splash').classList.remove('active');
+        });
+
+        // --- PARTNER LOGIC ---
+        window.linkPartner = async () => {
+            const pid = document.getElementById('p-id-in').value.trim();
+            const pDoc = await db.collection("users").doc(pid).get();
+            if(!pDoc.exists) return alert("Galat ID!");
+            const pData = pDoc.data();
+            await db.collection("users").doc(me.uid).collection("contacts").doc(pid).set(pData);
+            await db.collection("users").doc(pid).collection("contacts").doc(me.uid).set(me);
+            show('scr-main');
+            loadInbox();
+        };
+
+        async function loadInbox() {
+            const list = document.getElementById('inbox-list');
+            const snap = await db.collection("users").doc(me.uid).collection("contacts").get();
+            if(snap.empty) { document.getElementById('empty-hint').classList.remove('hidden'); return; }
+            list.innerHTML = "";
+            snap.forEach(doc => {
+                const p = doc.data();
+                list.innerHTML += `
+                    <div onclick="openChat('${p.uid}', '${p.name}', '${p.avatar}')" class="glass p-6 rounded-[32px] flex items-center gap-4 active:scale-95 transition-all">
+                        <img src="${p.avatar}" class="w-14 h-14 rounded-2xl bg-black border border-white/10">
+                        <div class="flex-1"><h3 class="font-bold">${p.name}</h3><p class="text-xs text-pink-500">Tap to start secret talk...</p></div>
+                        <i class="fa-solid fa-chevron-right opacity-20"></i>
+                    </div>
+                `;
+            });
+        }
+
+        // --- CHAT LOGIC ---
+        window.openChat = (uid, name, avatar) => {
+            partner = { uid, name, avatar };
+            document.getElementById('chat-name').innerText = name;
+            document.getElementById('chat-icon').innerText = name[0];
+            show('scr-chat');
+            const chatId = me.uid < partner.uid ? me.uid+"_"+partner.uid : partner.uid+"_"+me.uid;
+            db.collection("chats").doc(chatId).collection("messages").orderBy("time", "asc")
+                .onSnapshot(snap => {
+                    const area = document.getElementById('msg-area');
+                    area.innerHTML = "";
+                    snap.forEach(d => {
+                        const m = d.data();
+                        const isMe = m.sender === me.uid;
+                        area.innerHTML += `<div class="${isMe ? 'bubble-me' : 'bubble-them'}">${m.text}</div>`;
+                    });
+                    area.scrollTop = area.scrollHeight;
+                });
+        };
+
+        window.sendMsg = async () => {
+            const inp = document.getElementById('msg-input');
+            const txt = inp.value.trim();
+            if(!txt) return;
+            const chatId = me.uid < partner.uid ? me.uid+"_"+partner.uid : partner.uid+"_"+me.uid;
+            await db.collection("chats").doc(chatId).collection("messages").add({
+                text: txt, sender: me.uid, time: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            inp.value = "";
+        };
+
+        // --- CALLING LOGIC (SIMULATED REAL-TIME UI) ---
+        window.triggerCall = async (type) => {
+            document.getElementById('call-avatar').src = partner.avatar;
+            document.getElementById('call-name').innerText = partner.name;
+            document.getElementById('call-status').innerText = `Calling for ${type}...`;
+            document.getElementById('accept-btn').classList.add('hidden');
+            show('scr-call');
+
+            // Send call signal to partner via Firestore
+            await db.collection("calls").doc(partner.uid).set({
+                callerId: me.uid, callerName: me.name, callerAvatar: me.avatar, type: type, status: 'ringing'
+            });
+        };
+
+        function listenForCalls() {
+            db.collection("calls").doc(me.uid).onSnapshot(doc => {
+                const call = doc.data();
+                if(call && call.status === 'ringing') {
+                    document.getElementById('call-avatar').src = call.callerAvatar;
+                    document.getElementById('call-name').innerText = call.callerName;
+                    document.getElementById('call-status').innerText = `Incoming ${call.type} Call...`;
+                    document.getElementById('accept-btn').classList.remove('hidden');
+                    document.getElementById('accept-btn').classList.add('flex');
+                    show('scr-call');
+                }
+                if(!call) {
+                    if(document.getElementById('scr-call').classList.contains('active')) {
+                        show('scr-main');
+                    }
+                }
+            });
+        }
+
+        window.endCall = async () => {
+            await db.collection("calls").doc(me.uid).delete();
+            if(partner) await db.collection("calls").doc(partner.uid).delete();
+            show('scr-main');
+        };
+
+        window.acceptCall = () => {
+            document.getElementById('call-status').innerText = "Connected! 💘";
+            document.getElementById('accept-btn').classList.add('hidden');
+            setTimeout(endCall, 5000); // Simulate talk for 5 sec
+        };
+
+        window.copyID = () => {
+            navigator.clipboard.writeText(me.uid);
+            alert("Partner ID Copy ho gayi! Unhe bhejein. ✅");
+        };
+
+        document.getElementById('msg-input').addEventListener('keypress', (e) => { if(e.key === 'Enter') sendMsg(); });
+    </script>
+</body>
+</html>
